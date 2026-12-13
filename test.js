@@ -44,3 +44,10 @@ const view=convert({source:text,cur:1}).html
 assert.ok(view.includes('data-start="'+text.indexOf('-12')+'" data-end="'+(text.indexOf('-12')+3)+'"'))
 assert.ok(view.includes('data-start="'+text.indexOf('"4"')+'" data-end="'+(text.indexOf('"value"')+7)+'"'))
 console.log('Assist metadata tested')
+const jsonOrder=(source,key,index)=>{
+ const html=convert({source,cur:1}).html
+ const action=Number(html.match(new RegExp('data-order="(\\d+)" data-key="'+key+'"'))[1])
+ return JSON.parse(convert({source,cur:1,action,value:index}).source)
+}
+assert.deepEqual(jsonOrder('["a","b","c"]','0',2),['b','c','a'])
+assert.deepEqual(Object.keys(jsonOrder('{"one":1,"two":2}','two',0)),['two','one'])

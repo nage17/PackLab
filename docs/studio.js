@@ -64,9 +64,9 @@ function change(){const m={...p,files:[...paths],docs:[...p.docs],binary:{...p.b
 function settings(){
  const b=P.read(2),r=P.read(4)
  if(!b?.header||!r?.header){desk.textContent='基本設定が読み込めません。上級者モードで内容を確認してください。';return}
- desk.innerHTML=heading('基本設定','アドオンの設定','')+'<div class="sheet settings"><h2>名前と紹介</h2><div class="art"><img src="'+(P.image('BP/pack_icon.png')||P.image('RP/pack_icon.png')||starterBase.pic)+'" alt="アドオンのアイコン"><div><b>アイコン画像</b><p>正方形の画像がおすすめです。</p><button id=choose>PNG を選ぶ</button><input hidden type=file accept="image/png" id=art></div></div><label>アドオン名<input id=packName required maxlength=80 value="'+txt(p.name)+'"></label><label>説明文<textarea id=about maxlength=500 placeholder="どんな世界で遊べる？">'+txt(b.header.description)+'</textarea></label><button id=clean>新しいアドオンを始める</button></div>'
+ desk.innerHTML=heading('基本設定','アドオンの設定','')+'<div class="sheet settings"><h2>名前と紹介</h2><div class="art"><img src="'+(P.image('BP/pack_icon.png')||P.image('RP/pack_icon.png')||starterBase.pic)+'" alt="アドオンのアイコン"><div><b>アイコン画像</b><p>正方形の画像がおすすめです。</p><button id=choose>PNG を選ぶ</button><input hidden type=file accept="image/png" id=art></div></div><label>アドオン名<input id=packName required maxlength=80 value="'+txt(p.name)+'"></label><label>説明文<textarea id=about maxlength=500 placeholder="どんな世界で遊べる？">'+txt(b.header.description)+'</textarea></label><button id=clean>新しいアドオンを作成</button></div>'
  $('choose').onclick=()=>$('art').click();$('art').onchange=e=>picture(e.target,'base')
- $('clean').onclick=()=>{if(confirm('現在のプロジェクトを空のアドオンに置き換えますか？')){remember();p=P.blank();cur=2;show()}}
+ $('clean').onclick=()=>$('createProject').click()
  for(const el of [$('packName'),$('about')]){
   el.onfocus=()=>el.dataset.saved=''
   el.oninput=()=>{

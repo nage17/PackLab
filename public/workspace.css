@@ -1,0 +1,129 @@
+#createProject{background:#e4f8f1;border-color:#bde8d9;color:#056e58}
+.simple #createProject{margin-left:auto}
+.simple #loadFile{margin-left:0}
+#newDialog{width:min(438px,94vw);border:0;padding:26px;border-radius:20px;color:#21334a;box-shadow:0 12px 60px #15344845}
+#newDialog::backdrop{background:#132d4266;backdrop-filter:blur(3px)}
+#newDialog h2{margin:0 0 24px;font-size:21px}
+#newDialog label{display:block;margin-bottom:16px;font-size:13px;font-weight:650}
+#newDialog input{display:block;width:100%;margin-top:6px;padding:12px;font-weight:400}
+#newDialog p{font-size:13px;color:#586981;line-height:1.75;margin:16px 0 22px}
+#newDialog .row{justify-content:flex-end}
+#confirmCreate{background:#057860;color:#fff;border-color:#057860;padding-inline:20px}
+#split{cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+#split:after{content:"";background:#bcc8d5;border-radius:9px;width:5px;height:52px}
+#split:hover:after,#split:focus:after,.resizing #split:after{background:#078467}
+.resizing{user-select:none}
+#jsonTools,#lineTools{display:flex;gap:6px;align-items:center;padding:8px 12px;flex-wrap:wrap;font-size:12px}
+#jsonTools{background:#f0f5f9;border-bottom:1px solid #dfe8f1}
+#jsonTools span{margin-right:auto;color:#56647a}
+#lineTools{background:#212e43;color:#b5c7df}
+#lineTools button,#jsonTools button{font-size:12px;padding:5px 8px;border-radius:6px}
+#lineTools button{color:#dfebff;background:#32435d;border:1px solid #40526d}
+#lineTools button:hover{background:#126b65}
+.visual #split,#jsonTools[hidden]{display:none}
+#code::selection{background:#497fa994;color:transparent}
+@media(min-width:981px){
+ body:not(.simple){display:flex;flex-direction:column;height:100dvh}
+ body:not(.simple) main{height:auto;min-height:0;flex:1}
+ body:not(.simple):not(.visual) main{grid-template-columns:212px minmax(324px,var(--a,0.52fr)) 16px minmax(282px,var(--b,0.48fr));gap:0;padding:14px}
+ body:not(.simple):not(.visual) aside{margin-right:14px}
+ body:not(.simple) footer{padding-bottom:7px}
+ body:not(.simple) header{gap:7px;padding:9px 16px}
+ body:not(.simple) #switcher{margin:0}
+ body:not(.simple) #switcher button{padding:7px 9px}
+ body:not(.simple) header button,body:not(.simple) header select{font-size:12px}
+ body:not(.simple) #name{width:95px}
+}
+@media(max-width:980px){
+ #split{display:none}
+ .simple header{height:auto;padding:10px;gap:7px}
+ .simple #studio{height:auto}
+}
+@media(min-width:981px) and (max-width:1080px){.simple header{padding:0 14px;gap:6px}.simple header button{font-size:12px}}
+@media(max-width:560px){.simple #createProject{margin-left:0}}
+#blocks.recipes{padding:15px 13px 60px;--slot:#fff}
+#blocks.recipes .node[data-order]{--ink:#2b73b8;position:relative;min-width:160px;padding:7px 9px 8px 10px;border-radius:10px;margin:0 0 7px;color:white;border:1px solid #0002;background:var(--ink);box-shadow:0 2px 0 #17253944;font-weight:600;font-size:13px}
+#blocks.recipes .node.jobj{--ink:#087e70}
+#blocks.recipes .node.jarr{--ink:#8651ba}
+#blocks.recipes .node.jnum{--ink:#b65a15}
+#blocks.recipes .node.jbool{--ink:#2269a6}
+#blocks.recipes .node.jnil{--ink:#64718a}
+#blocks.recipes .node.jsonRoot{--ink:#304965;border-radius:18px 18px 12px 12px;padding:10px 8px 12px 10px}
+#blocks.recipes .node[data-order]:not(.jsonRoot)::after,
+#blocks .piece>.tile::after{content:"";position:absolute;display:block;left:24px;bottom:-8px;height:9px;width:34px;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%);background:var(--ink,var(--c));z-index:1;margin:0}
+#blocks.recipes .group{background:#f2f6fc;margin:8px -10px 4px 10px;border-radius:10px 0 0 10px;padding:8px 6px 9px 8px}
+#blocks.recipes .group:not([open]){padding:0;margin:0}
+#blocks.recipes .node>.row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#blocks.recipes .node>.row:first-child{min-height:29px}
+#blocks.recipes .node>.row:nth-child(2){margin:4px 2px 0 22px}
+#blocks.recipes .node input:not(.jsonKey),#blocks.recipes .node select{background:#fff;border:1px solid #1024382e;box-shadow:inset 0 1px 2px #1112;border-radius:22px;padding:6px 12px;font-size:13px;min-width:72px;max-width:100%;color:#133655;flex:1}
+#blocks.recipes .node.jnum input:not(.jsonKey){flex:0 1 145px;text-align:center}
+#blocks.recipes .node .group>select{margin:6px 0 0;border:1px dashed #93bac6;color:#195d67;background:#fff;box-shadow:none}
+#blocks.recipes .node .row button:not(.jsonDetail){background:#0001;color:#fff;border:none;padding:3px 5px;min-width:22px;line-height:20px;font-size:16px}
+#blocks.recipes .node .row button:not(.jsonDetail):hover{background:#0003}
+#blocks.recipes:not(.withKeys) .node:not(.showOptions)>.row>.jsonDetail{display:none}
+#blocks.recipes .node input.jsonKey{flex:1 1 140px}
+.jsonGrip{cursor:grab;font-size:20px;line-height:1;user-select:none;opacity:.9}
+.jsonLabel{flex:1;overflow-wrap:anywhere;min-width:70px;letter-spacing:.01em}
+.jobj .foldNode+.jsonLabel,.jarr .foldNode+.jsonLabel{cursor:pointer}
+.jsonHint{display:block;font-size:11px;font-weight:400;line-height:1.6;color:#f2faff;margin:5px 4px 1px 22px}
+#blocks .picked{opacity:.45}
+#blocks.recipes .node.insertAfter{box-shadow:0 6px 0 #ffc83d}
+#blocks.recipes .node.insertBefore{box-shadow:0 -6px 0 #ffc83d}
+#blocks .piece>.tile{position:relative;border-radius:10px;border:1px solid #0002;padding:10px 11px;box-shadow:0 2px 0 #17253955}
+#blocks .piece>.tile input,#blocks .piece>.tile select{border-radius:18px}
+#blocks .piece.hat>.tile{border-radius:24px 14px 10px 10px;margin-top:10px}
+#blocks .piece.hat>.tile:before{content:"";position:absolute;width:98px;height:17px;background:var(--c);border-radius:80px 80px 0 0;top:-12px;left:15px}
+#blocks .piece.hat>.tile>.row{position:relative}
+#blocks .piece.wraps>.tile>.inside{margin:12px -12px 3px 10px;padding-left:7px;border-radius:10px 0 0 10px}
+#blocks .slot{height:8px}
+#blocks .slot.target{background:#ffbc3a}
+#blocks.recipes .node[aria-invalid=true],#blocks.recipes input[aria-invalid=true]{outline:2px solid #ff7b83}
+#blocks.recipes .node .row button.jsonDetail{padding:4px}
+@container (min-width:430px){
+ #blocks.recipes .node:not(.jobj,.jarr,.showOptions):not(.withKeys *){display:grid;grid-template-columns:minmax(135px,1fr) minmax(0,1fr)}
+ #blocks.recipes .node>.row:nth-child(2){margin:0}
+ #blocks.recipes .jsonHint,#blocks.recipes .warning{grid-column:1/-1}
+}
+#blocks.recipes{container-type:inline-size}
+@media(max-width:1100px){#blocks.recipes .group{margin-left:4px;padding-left:5px}#blocks.recipes .node[data-order]{padding-left:6px}}
+.hint{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;font-size:11px}
+#scaler{display:flex;align-items:center;border:1px solid #dce5ee;border-radius:9px;flex:none;overflow:hidden}
+#scaler button{color:#2d5962;border:0;background:#f7fafc;border-radius:0;padding:4px 8px;font-size:15px}
+#scaler #scaleValue{font-size:12px;min-width:52px}
+#blocks{padding:16px 20px 60px}
+#blocks>.piece,#blocks>.slot,#blocks.recipes>.node.jsonRoot{max-width:555px}
+#blocks.recipes{padding:16px 22px 60px}
+#blocks.recipes .node[data-order]{padding:4px 8px 4px 9px;margin-bottom:6px}
+#blocks.recipes .node.jsonRoot{padding:6px 9px 8px 11px}
+#blocks.recipes .node .row{gap:4px}
+#blocks.recipes .node>.row:first-child{min-height:27px}
+#blocks.recipes .node input:not(.jsonKey),#blocks.recipes .node select{padding:5px 9px}
+#blocks.recipes .group{padding:6px 6px 5px 8px;margin:5px -9px 2px 8px}
+#blocks.recipes .node .group>select{padding:4px 8px;font-size:12px;margin-top:3px}
+#blocks.recipes .node .row .why{border-radius:50%;line-height:17px;min-width:19px;width:19px;font-size:12px;padding:0;color:white;border:1px solid #ffffff88;background:#ffffff20}
+#blocks.recipes .jsonHint[hidden],#blocks.recipes:not(.withKeys) .node:not(.showOptions)>.row>.rawChoice,#blocks.recipes.withKeys .friendlyChoice,#blocks.recipes .node.showOptions>.row>.friendlyChoice{display:none}
+#blocks .piece>.tile{padding:7px 10px}
+#blocks .piece.wraps>.tile>.inside{margin:5px -11px 2px 9px;padding:2px 4px 7px 6px}
+#blocks .piece.hat>.tile:before{height:13px;top:-10px;width:85px}
+#blocks .piece .tile>.row+div.row{margin-top:3px!important}
+#blocks .piece>.tile>.row input{padding:5px 9px}
+#blocks .piece>.tile>.row{font-size:14px}
+#blocks .slot{height:7px}
+#blocks .piece .grip{font-size:21px}
+#blocks .node.jsnode{margin:4px 0;padding:6px}
+#blocks .node.jsnode .row{gap:4px}
+#blocks .node.jsnode select,#blocks .node.jsnode input{padding:4px 7px}
+#palette{max-height:115px}
+#palette button{padding:5px 8px}
+#palette .termHelp{width:15px;height:15px;font-size:10px}
+@media(min-width:981px){body.visual #blocks>.piece,body.visual #blocks>.slot,body.visual #blocks.recipes>.node.jsonRoot{max-width:680px}}
+@media(max-width:600px){.hint{padding:6px;font-size:10px}#blocks.recipes{padding:12px 8px 32px}}
+
+#blocks.recipes .node .row select.jsonPlus{margin:0 2px;max-width:81px;min-width:68px;padding:3px 4px;flex:0 0 auto;font-size:12px;color:white;background:#0002;border:1px solid #ffffff60;box-shadow:none}
+#blocks.recipes .node .row select.jsonPlus option{background:white;color:#18344c}
+#blocks.recipes .node .group[open]{padding:6px 5px 3px 7px}
+#blocks.recipes .node .group[open]:not(:has(.node)){display:none}
+#blocks.recipes .node .row .jsonDetail{max-width:100%}
+#files button{font-family:system-ui,sans-serif}
+#files button i{vertical-align:middle}

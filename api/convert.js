@@ -191,6 +191,19 @@ function json(root){
   if(d>75)throw SyntaxError('入れ子が深すぎます')
   const v=o[k],arr=Array.isArray(o),kind=v===null?'nil':Array.isArray(v)?'arr':({string:'str',number:'num',boolean:'bool',object:'obj'})[typeof v]
   const change=x=>{o[k]=x;save()}
+  const reorder=d?bind(target=>{
+    const keys=Object.keys(o),i=keys.indexOf(String(k))
+    if(!Number.isInteger(target)||target<0||target>=keys.length||target===i)return
+    if(arr)o.splice(target,0,...o.splice(i,1))
+    else{
+      const values=Object.entries(o)
+      values.splice(target,0,...values.splice(i,1))
+      if(Object.keys(Object.fromEntries(values)).join('\n')===keys.join('\n'))throw SyntaxError('数字のキーは番号順に並びます')
+      for(const key of keys)delete o[key]
+      for(const [key,value] of values)Object.defineProperty(o,key,{value,enumerable:true,configurable:true,writable:true})
+    }
+    save()
+  }):-1
   let head=d?(arr?'#'+(+k+1):field(k,x=>{
     if(x===k)return
     if(Object.hasOwn(o,x))throw SyntaxError('同じ名前があります')
@@ -218,7 +231,7 @@ function json(root){
     if(kind==='num'&&(!x.trim()||!Number.isFinite(+x)))throw SyntaxError('数値を指定してください')
     change(kind==='num'?+x:x)
   })+'</div>'
-  return '<div class="node j'+kind+'" data-key="'+esc(k)+'" data-start="'+span.start+'" data-end="'+span.end+'"><div class=row>'+head+'</div>'+body+'</div>'
+  return '<div class="node j'+kind+'" data-order="'+reorder+'" data-key="'+esc(k)+'" data-start="'+span.start+'" data-end="'+span.end+'"><div class=row>'+head+'</div>'+body+'</div>'
  }
  return walk(holder,'root',0)
 }

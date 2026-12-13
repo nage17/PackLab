@@ -44,7 +44,7 @@ function labels(){
   let walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,help=new Map()
   while(n=walker.nextNode()){
    const el=n.parentElement
-   if(el.closest('textarea,.catalog,.grip'))continue
+   if(el.closest('textarea,.catalog,.grip,.jsonLabel,.jsonGrip,.jsonDetail,.jsonHint'))continue
    let raw=originals.get(n)??n.data
    if(!raw.match(pattern))continue
    originals.set(n,raw)
@@ -126,7 +126,7 @@ function context(input){
  const hint=key||binding
  const firstArg=box.dataset.role==='引数 1'
  let type='',example='こんにちは！',title='値',values=''
- if(key!=null&&input.parentElement===box.firstElementChild){type='key';example='button';title='項目名'}
+ if(key!=null&&(input.classList.contains('jsonKey')||input.parentElement===box.firstElementChild)){type='key';example='button';title='項目名'}
  else if(js==='Identifier'||js==='PrivateIdentifier'){
   type='name';title='名前';values='symbols';example='button'
  }else if(box.classList.contains('jnum')||js==='Literal'&&/^\d/.test(text)){
@@ -276,6 +276,6 @@ world.afterEvents.itemUse.subscribe((event) => {
  remember();p=next;names();cur=0;selected=null;full=false;$('full').textContent='詳細'
  blocks.scrollTop=0;code.scrollTop=0;show()
 }
-return {labels,decorate,reveal}
+return {labels,decorate,reveal,unselect(){selected?.classList.remove('chosen');selected=null;$('band').hidden=true}}
 })()
 
