@@ -1,0 +1,9 @@
+const http=require('node:http'),fs=require('node:fs'),convert=require('./api/convert')
+const routes={'/':['index.html','text/html; charset=utf-8'],'/zip.js':['zip.js','text/javascript'],'/fflate.txt':['fflate.txt','text/plain']}
+http.createServer((req,res)=>{
+  if(req.url==='/api/convert')return convert(req,res)
+  if(!Object.hasOwn(routes,req.url)){res.writeHead(404);return res.end()}
+  const [file,type]=routes[req.url]
+  res.setHeader('Content-Type',type)
+  res.end(fs.readFileSync(__dirname+'/public/'+file))
+}).listen(process.env.PORT||3217,'127.0.0.1')
