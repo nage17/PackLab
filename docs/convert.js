@@ -20,7 +20,7 @@ const titles={IfStatement:'条件分岐',ForStatement:'繰り返し',ForOfStatem
 const label=n=>titles[n.type]||esc(n.type)
 function convert({source,cur,action,value,full=false}){
 if(typeof source!=='string'||source.length>150000||!Number.isInteger(cur)||cur<0||cur>4)throw Error('ファイル形式またはサイズを確認してください')
-let actions=[],doc=()=>source,result=source,set=s=>result=s,show=()=>{}
+let symbols=new Set(),actions=[],doc=()=>source,result=source,set=s=>result=s,show=()=>{}
 function bind(fn){return actions.push(fn)-1}
 function field(val,fn){if(typeof val==='string'&&/[\r\n]/.test(val))return '<textarea class=multiline onchange="actions['+bind(fn)+'](this.value)">'+esc(val)+'</textarea>';return '<input aria-label="値" value="'+esc(val)+'" onchange="actions['+bind(fn)+'](this.value)">'}
 function btn(t,f){return '<button onclick="actions['+bind(f)+']()">'+t+'</button>'}
@@ -28,6 +28,21 @@ function menu(items,fn){return '<select onchange="if(this.selectedIndex)actions[
 function tile(c,h,body=''){return '<div class=tile style="--c:'+c+'"><div class=row>'+h+'</div>'+body+'</div>'}
 const labels=['全員に伝える','本人に伝える','コマンドを実行'],calls=['world.sendMessage','event.player.sendMessage','event.player.runCommand']
 function js(ast){
+function collect(n,pattern=false){
+ if(!n||!n.type)return
+ if(n.type==='Identifier'&&pattern)symbols.add(n.name)
+ if(n.id)collect(n.id,true)
+ if(n.local)collect(n.local,true)
+ if(n.param)collect(n.param,true)
+ if(n.params)n.params.forEach(x=>collect(x,true))
+ for(const [k,v] of Object.entries(n)){
+  if(['id','param','local','params'].includes(k))continue
+  let pass=pattern&&['properties','elements','argument','value','left'].includes(k)
+  if(Array.isArray(v))v.forEach(x=>collect(x,pass))
+  else if(v?.type)collect(v,pass)
+ }
+}
+collect(ast)
 let s=doc(),cut=(n,t)=>set(s.slice(0,n.start)+t+s.slice(n.end)),src=n=>s.slice(n.start,n.end)
 const names={...titles,ImportDeclaration:'モジュール読込',ImportSpecifier:'読み込む名前',ImportDefaultSpecifier:'既定の読込',ImportNamespaceSpecifier:'まとめて読込',ClassBody:'クラスの中身',MethodDefinition:'メソッド',PropertyDefinition:'フィールド',VariableDeclarator:'変数',Property:'項目',PrivateIdentifier:'非公開名',FunctionExpression:'関数',AssignmentPattern:'既定値',NewExpression:'作成',ConditionalExpression:'条件で選ぶ',LogicalExpression:'論理演算',UnaryExpression:'単項演算',UpdateExpression:'増減',ChainExpression:'省略可能な参照',TemplateLiteral:'埋め込み文字列',TemplateElement:'文字部分',SpreadElement:'展開',RestElement:'残り',ArrayPattern:'配列から取得',ObjectPattern:'項目から取得',ThrowStatement:'エラーを投げる',CatchClause:'エラー時',BreakStatement:'抜ける',ContinueStatement:'次へ',SwitchStatement:'値で分岐',SwitchCase:'場合',ForInStatement:'キーを反復',DoWhileStatement:'実行後に判定',ThisExpression:'自分自身',Super:'親クラス',StaticBlock:'静的処理',YieldExpression:'値を渡す',SequenceExpression:'連続した式',ExportNamedDeclaration:'名前付き公開',ExportDefaultDeclaration:'既定の公開',ExportAllDeclaration:'全て公開',TaggedTemplateExpression:'タグ付き文字列',ImportExpression:'動的読込',EmptyStatement:'空の命令',DebuggerStatement:'デバッグ',MetaProperty:'メタ情報',LabeledStatement:'ラベル付き処理',ExportSpecifier:'公開する名前',ImportAttribute:'読込設定'}
 const roles={id:'名前',init:'初期値',left:'左側',right:'右側',test:'条件',consequent:'成立時',alternate:'それ以外',expression:'式',expressions:'式',callee:'呼ぶ関数',arguments:'引数',argument:'対象',params:'仮引数',object:'対象',property:'参照先',properties:'項目',key:'キー',value:'値',elements:'要素',body:'処理',declarations:'定義',source:'読込元',specifiers:'名前',local:'使用名',imported:'元の名前',block:'試す',handler:'失敗時',finalizer:'最後に',param:'受取名',update:'更新',discriminant:'判定値',cases:'場合',superClass:'親クラス',quasis:'文字列',declaration:'定義',label:'ラベル',exported:'公開名'}
@@ -115,7 +130,7 @@ function node(n,depth,player,role='',canReplace=false){
     }
    }
  }
- return '<div class="node jsnode"><div class=row>'+head+'</div>'+content+'</div>'
+ return '<div class="node jsnode" data-start="'+n.start+'" data-end="'+n.end+'" data-kind="'+t+'" data-role="'+esc(role)+'"><div class=row>'+head+'</div>'+content+'</div>'
 }
 
 
@@ -154,7 +169,26 @@ function json(root){
  const initial=k=>({str:'',num:0,bool:true,obj:{},arr:[],nil:null})[k]
  const jp={identifier:'アイテム ID',value:'表示名','minecraft:icon':'画像キー','minecraft:max_stack_size':'最大スタック数',category:'カテゴリー',textures:'画像のパス',name:'名前',description:'説明'}
  const holder={root},save=()=>set(fmt(holder.root))
- function walk(o,k,d){
+ // Use token offsets so whitespace and numeric object keys keep their source locations.
+ const tok=acorn.tokenizer(source,{ecmaVersion:'latest'})
+ function range(token=tok.getToken()){
+   const r={start:token.start,end:token.end,kids:new Map()}
+   if(token.value==='-'&&token.type.label==='+/-'){r.end=tok.getToken().end;return r}
+   const object=token.type.label==='{'
+   if(!object&&token.type.label!=='[')return r
+   let t=tok.getToken()
+   while(t.type.label!=='}'&&t.type.label!==']'){
+     if(t.type.label==='eof')throw SyntaxError('JSON が途中で終わっています')
+     let key=object?t.value:String(r.kids.size)
+     if(object)tok.getToken()
+     let child=object?range():range(t)
+     child.start=t.start;r.kids.set(key,child)
+     t=tok.getToken()
+     if(t.type.label===',')t=tok.getToken()
+   }
+   r.end=t.end;return r
+ }
+ function walk(o,k,d,span=range()){
   if(d>75)throw SyntaxError('入れ子が深すぎます')
   const v=o[k],arr=Array.isArray(o),kind=v===null?'nil':Array.isArray(v)?'arr':({string:'str',number:'num',boolean:'bool',object:'obj'})[typeof v]
   const change=x=>{o[k]=x;save()}
@@ -179,13 +213,13 @@ function json(root){
       else{let name='新しい項目',i=1;while(Object.hasOwn(v,name))name='項目'+i++;v[name]=initial(x)}
       save()
     },'',kind==='arr'?'＋ 要素':'＋ 項目')
-    body='<details class="group" open><summary>'+Object.keys(v).length+' 件</summary>'+Object.keys(v).map(key=>walk(v,key,d+1)).join('')+add+'</details>'
+    body='<details class="group" open><summary>'+Object.keys(v).length+' 件</summary>'+Object.keys(v).map(key=>walk(v,key,d+1,span.kids.get(key))).join('')+add+'</details>'
   }else if(kind==='bool')body=choose({true:'はい',false:'いいえ'},x=>change(x==='true'),String(v),'真偽')
   else if(kind!=='nil')body='<div class=row>'+(Object.hasOwn(jp,k)?jp[k]:'')+field(v,x=>{
     if(kind==='num'&&(!x.trim()||!Number.isFinite(+x)))throw SyntaxError('数値を指定してください')
     change(kind==='num'?+x:x)
   })+'</div>'
-  return '<div class="node j'+kind+'"><div class=row>'+head+'</div>'+body+'</div>'
+  return '<div class="node j'+kind+'" data-key="'+esc(k)+'" data-start="'+span.start+'" data-end="'+span.end+'"><div class=row>'+head+'</div>'+body+'</div>'
  }
  return walk(holder,'root',0)
 }
@@ -213,7 +247,7 @@ parse(next,0);set(next)
 else if(action==='add'&&!cur&&Number.isInteger(value)&&templates[value])set(source+'\n\n'+templates[value])
 else if(Number.isInteger(action)&&Object.hasOwn(actions,action))actions[action](value)
 if(action!=null){if(result.length>150000)throw SyntaxError('15万文字までです');parse(result,cur)}
-return action==null?{html,count:actions.length}:{source:result}
+return action==null?{html,count:actions.length,symbols:[...symbols]}:{source:result}
 }
 
 return convert;

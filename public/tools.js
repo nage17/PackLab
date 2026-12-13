@@ -52,7 +52,7 @@ for(const index of groups[group.value]){
   }
   shelf.append(b)
 }}
-group.onchange=draw;draw()
+group.onchange=()=>{draw();assist.labels()};draw()
 document.addEventListener('dragstart',e=>{
   let tool=e.target.closest('#palette button'),grip=e.target.closest('.grip')
   if((!tool&&!grip)||blocks.inert||cur)return

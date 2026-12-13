@@ -37,3 +37,10 @@ for(let index=0;index<40;index++){
  assert.ok(convert({source,cur:0,full:true}).html)
 }
 console.log('Visual blocks tested')
+const suggestions=convert({source:'const button = 1; function launch(item) { const { key } = item; }',cur:0})
+for(const k of ['button','launch','item','key'])assert.ok(suggestions.symbols.includes(k))
+const text=' { "list" : [ -12, true ], "4" : "value" } '
+const view=convert({source:text,cur:1}).html
+assert.ok(view.includes('data-start="'+text.indexOf('-12')+'" data-end="'+(text.indexOf('-12')+3)+'"'))
+assert.ok(view.includes('data-start="'+text.indexOf('"4"')+'" data-end="'+(text.indexOf('"value"')+7)+'"'))
+console.log('Assist metadata tested')
