@@ -18,3 +18,7 @@ assert.equal(convert({source,cur:0,action:1,value:'OK'}).source,'world.sendMessa
 assert.throws(()=>convert({source:'const =',cur:0}))
 assert.ok(!convert({source:'const x = "</textarea><img onerror=1>";',cur:0}).html.includes('<img'))
 console.log('OK')
+const move=convert({cur:0,source:'if(true){}',action:'drop',value:{index:2,pos:9,depth:1}})
+assert.match(move.source,/world.sendMessage/)
+assert.match(convert({cur:0,source:move.source}).html,/data-depth="1"/)
+assert.throws(()=>convert({cur:0,source:'',action:'drop',value:{index:11,pos:0,depth:0}}))

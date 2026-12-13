@@ -37,7 +37,10 @@ function tile(c,h,body=''){return '<div class=tile style="--c:'+c+'"><div class=
 const labels=['全員に伝える','本人に伝える','コマンドを実行'],calls=['world.sendMessage','event.player.sendMessage','event.player.runCommand']
 function js(ast){
 let s=doc(),cut=(n,t)=>set(s.slice(0,n.start)+t+s.slice(n.end)),src=n=>s.slice(n.start,n.end)
-function list(ns){return ns.map((n,i)=>{
+function list(ns,end,depth=0,player=false){
+const slot=pos=>'<div class="slot" data-pos="'+pos+'" data-depth="'+depth+'" data-player="'+player+'"></div>'
+return ns.map((n,i)=>{
+const render=()=>{
 let swap=j=>{let a=ns[Math.min(i,j)],b=ns[Math.max(i,j)];set(s.slice(0,a.start)+src(b)+s.slice(a.end,b.start)+src(a)+s.slice(b.end))}
 let ctl='<span class=push></span>'+(i?btn('↑',()=>swap(i-1)):'')+(i+1<ns.length?btn('↓',()=>swap(i+1)):'')+btn('×',()=>cut(n,''))
 let e=n.expression
@@ -48,11 +51,18 @@ if(k>=0&&e.arguments.length===1&&typeof a?.value==='string'&&a.type==='Literal')
 let spawn=key==='world.afterEvents.playerSpawn.subscribe',timer=key==='system.runInterval'
 if((spawn||timer)&&a?.body?.type==='BlockStatement'&&a.type==='ArrowFunctionExpression'&&(timer||a.params[0]?.name==='event')){
 let b=a.body,t=e.arguments[1]
-return tile('#098974',(spawn?'⚑　スポーンしたとき':'◷　定期実行')+ctl,'<div class=inside>'+list(b.body)+menu(spawn?labels:[labels[0]],j=>{let pos=b.end-1;set(s.slice(0,pos).trimEnd()+'\n  '+calls[j]+'('+q(j===2?'say Hello':'こんにちは！')+');\n'+s.slice(pos))})+'</div>'+(timer&&t?.type==='Literal'&&typeof t.value==='number'?'<div class=row>間隔 '+field(t.value,x=>/^\d+$/.test(x)&&+x>0?cut(t,x):show())+' tick</div>':''))
+return tile('#098974',(spawn?'⚑　スポーンしたとき':'◷　定期実行')+ctl,'<div class=inside>'+list(b.body,b.end-1,depth+1,spawn||player)+menu(spawn?labels:[labels[0]],j=>{let pos=b.end-1;set(s.slice(0,pos).trimEnd()+'\n  '+calls[j]+'('+q(j===2?'say Hello':'こんにちは！')+');\n'+s.slice(pos))})+'</div>'+(timer&&t?.type==='Literal'&&typeof t.value==='number'?'<div class=row>間隔 '+field(t.value,x=>/^\d+$/.test(x)&&+x>0?cut(t,x):show())+' tick</div>':''))
 }}
+let body=n.type==='IfStatement'&&!n.alternate?n.consequent:n.body
+if(body?.type==='BlockStatement'&&['IfStatement','ForOfStatement','ForStatement','WhileStatement','FunctionDeclaration'].includes(n.type)){
+let test=n.type==='IfStatement'||n.type==='WhileStatement'?field(src(n.test),x=>cut(n.test,x)):''
+return tile('#ba681d',label(n)+ctl,'<div class=row>'+ (test||esc(s.slice(n.start,body.start)))+'</div><div class=inside>'+list(body.body,body.end-1,depth+1,player)+'</div><details><summary>構文を編集</summary>'+tree(n,0)+'</details>')
+}
 return tile('#536281',label(n)+ctl,tree(n,0))
-}).join('')}
-return list(ast.body)}
+}
+return slot(n.start)+'<div class="piece" data-start="'+n.start+'" data-end="'+n.end+'">'+render().replace('<div class=row>','<div class=row><span class="grip" draggable="true" title="ドラッグして移動">⠿</span>')+'</div>'
+}).join('')+slot(end)}
+return list(ast.body,s.length)}
 function json(root){
 let jp={identifier:'アイテム ID',value:'表示名','minecraft:icon':'画像キー','minecraft:max_stack_size':'最大スタック数',category:'カテゴリー',textures:'画像のパス',name:'名前',description:'説明'}
 function walk(val,path,parent,key){
@@ -62,7 +72,24 @@ return root&&typeof root==='object'?walk(root,''):tile('#51617c',esc(q(root)))}
 
 let root=parse(source,cur),html=cur?json(root):js(root)
 if(html.length>3000000)throw Error('ブロック数が多すぎます')
-if(action==='add'&&!cur&&Number.isInteger(value)&&templates[value])set(source+'\n\n'+templates[value])
+if(action==='drop'&&!cur){
+let {pos,depth,player,start,end,index}=value
+if(!Number.isInteger(pos)||pos<0||pos>source.length||!Number.isInteger(depth)||depth<0||depth>60)throw SyntaxError('挿入位置が不正です')
+let text=Number.isInteger(index)?[...templates,'event.player.sendMessage("こんにちは！");','event.player.runCommand("say Hello");'][index]:source.slice(start,end)
+if(!text||(!player&&text.includes('event.player.')&&!text.includes('playerSpawn.subscribe')))throw SyntaxError('本人向けの命令はスポーン時の中に置いてください')
+let base=source
+if(index==null){
+if(start<=pos&&pos<=end)return {source}
+base=source.slice(0,start)+source.slice(end)
+if(end<pos)pos-=end-start
+}
+let pad='  '.repeat(depth),before=base.slice(0,pos),after=base.slice(pos)
+if(index!=null)text=text.replaceAll('\n','\n'+pad)
+let insertion=before.trimEnd()+(before.trimEnd()?'\n':'')+pad+text+(after?'\n'+'  '.repeat(after.startsWith('}')?Math.max(0,depth-1):depth):'')
+let next=insertion+after
+parse(next,0);set(next)
+}
+else if(action==='add'&&!cur&&Number.isInteger(value)&&templates[value])set(source+'\n\n'+templates[value])
 else if(Number.isInteger(action)&&Object.hasOwn(actions,action))actions[action](value)
 return action==null?{html,count:actions.length}:{source:result}
 }
