@@ -22,3 +22,18 @@ const move=convert({cur:0,source:'if(true){}',action:'drop',value:{index:2,pos:9
 assert.match(move.source,/world.sendMessage/)
 assert.match(convert({cur:0,source:move.source}).html,/data-depth="1"/)
 assert.throws(()=>convert({cur:0,source:'',action:'drop',value:{index:11,pos:0,depth:0}}))
+for(const example of examples){
+ const tree=convert({source:example,cur:0,full:true}).html
+ assert.ok(tree.includes('class="node jsnode"'))
+ assert.ok(!tree.includes('class="fragment"'))
+}
+for(const data of [null,1,"text",[],{},[true,null,{"a":"b"}]]){
+ assert.ok(convert({source:JSON.stringify(data),cur:1}).html.includes('aria-label="型"'))
+}
+for(let index=0;index<40;index++){
+ let input=index===18?'function startHere() {\n}':index===19||index===20?'while(false){\n}':''
+ let pos=input?input.length-1:0
+ const {source}=convert({source:input,cur:0,action:'drop',value:{index,pos,depth:0,player:true}})
+ assert.ok(convert({source,cur:0,full:true}).html)
+}
+console.log('Visual blocks tested')

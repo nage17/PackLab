@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),convert=require('./api/convert')
-const routes={'/tools.js':['tools.js','text/javascript'],'/':['index.html','text/html; charset=utf-8'],'/zip.js':['zip.js','text/javascript'],'/fflate.txt':['fflate.txt','text/plain']}
+const routes={'/catalog.js':['catalog.js','text/javascript'],'/tools.js':['tools.js','text/javascript'],'/':['index.html','text/html; charset=utf-8'],'/zip.js':['zip.js','text/javascript'],'/fflate.txt':['fflate.txt','text/plain']}
 http.createServer((req,res)=>{
   if(req.url==='/api/convert')return convert(req,res)
   if(!Object.hasOwn(routes,req.url)){res.writeHead(404);return res.end()}
