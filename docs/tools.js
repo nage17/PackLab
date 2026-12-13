@@ -8,7 +8,7 @@ function finish(){
   payload=target=null
 }
 function place(slot,data){
-  if(!slot||blocks.inert||cur)return
+  if(!slot||blocks.inert||!project.script())return
   request('drop',{...data,pos:+slot.dataset.pos,depth:+slot.dataset.depth,player:slot.dataset.player==='true'})
 }
 const tools=['スポーン時','定期実行','全員に伝える','変数','もし','くり返す','非同期関数','クラス','例外処理','アイテム使用時','本人に伝える','コマンド']
@@ -55,7 +55,7 @@ for(const index of groups[group.value]){
 group.onchange=()=>{draw();assist.labels()};draw()
 document.addEventListener('dragstart',e=>{
   let tool=e.target.closest('#palette button'),grip=e.target.closest('.grip')
-  if((!tool&&!grip)||blocks.inert||cur)return
+  if((!tool&&!grip)||blocks.inert||!project.script())return
   if(tool)payload=tool.dataset.snippet?{snippet:tool.dataset.snippet}:{index:+tool.dataset.index}
   else{
     let piece=grip.closest('.piece')
@@ -91,63 +91,7 @@ $('single').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([doc()],{type:'text/plain;charset=utf-8'}))
   a.download=paths[cur].split('/').pop();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-const input=$('sourceFile'),png='RP/textures/items/crystal.png'
-$('loadFile').onclick=()=>input.click()
-function archive(bytes,next){
-  let size=0,names=new Set()
-  const entries=fflate.unzipSync(bytes,{filter:f=>{
-    if(f.name.endsWith('/'))return false
-    if(names.has(f.name)||names.size>=6||(size+=f.originalSize)>2800000)throw Error('PackLab の標準構成のみ対応しています')
-    names.add(f.name);return true
-  }})
-  const read=x=>JSON.parse(fflate.strFromU8(x))
-  let prefix='',kind='both'
-  if(Object.hasOwn(entries,'manifest.json')){
-    let modules=read(entries['manifest.json']).modules
-    kind=modules.some(m=>m.type==='resources')?'RP':'BP';prefix=kind+'/'
-  }
-  let expected=[...paths,png].filter(x=>x.startsWith(prefix))
-  if(names.size!==expected.length||!expected.every(x=>names.has(x.slice(prefix.length))))
-    throw Error('PackLab の標準構成と異なるため、読み込みを中止しました。JS・JSON は個別に読み込めます。')
-  for(let path of expected){
-    let data=entries[path.slice(prefix.length)]
-    if(path===png){
-      if(data.length>1048576||data[0]!==137||fflate.strFromU8(data.slice(1,4))!=='PNG')throw Error('PNG を確認してください')
-      let bin=''
-      for(let i=0;i<data.length;i+=8192)bin+=String.fromCharCode(...data.subarray(i,i+8192))
-      next.pic='data:image/png;base64,'+btoa(bin)
-    }else{
-      let i=paths.indexOf(path),text=fflate.strFromU8(data)
-      if(text.length>150000)throw Error('1ファイル15万文字までです')
-      if(i)JSON.parse(text)
-      next.docs[i]=text
-    }
-  }
-  let header=JSON.parse(next.docs[kind==='RP'?4:2]).header
-  next.name=header.name.replace(/ (BP|RP)$/,'')
-  return kind==='RP'?3:0
-}
-input.onchange=async()=>{
-  let file=input.files[0];input.value=''
-  if(!file)return
-  try{
-    if(file.size>3000000)throw Error('3 MB まで読み込めます')
-    let bytes=new Uint8Array(await file.arrayBuffer()),next=structuredClone(p),index=0
-    if(/\.(m?js|json)$/i.test(file.name)){
-      let text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
-      if(text.length>150000)throw Error('15万文字まで読み込めます')
-      if(/\.json$/i.test(file.name)){
-        let obj=JSON.parse(text)
-        index=obj?.modules?.some?.(x=>x.type==='resources')?4:obj?.header&&obj?.modules?2:obj?.texture_data?3:obj?.['minecraft:item']?1:cur||1
-      }
-      if(!confirm(paths[index]+' を '+file.name+' の内容で置き換えますか？\n元に戻すボタンで復元できます。'))return
-      next.docs[index]=text
-    }else{
-      index=archive(bytes,next)
-      if(!confirm(file.name+' を読み込み、該当するパックを置き換えますか？'))return
-    }
-    remember();p=next;cur=index;blocks.scrollTop=0;show()
-  }catch(e){alert('読み込めませんでした。'+e.message)}
-}
+$('loadFile').onclick=()=>$('sourceFile').click()
+$('folder').onclick=()=>$('directory').click()
+for(let id of ['sourceFile','directory'])$(id).onchange=e=>project.load(e.target)
 })()
-

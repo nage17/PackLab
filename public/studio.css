@@ -1,0 +1,66 @@
+#studio,.simple main,.simple footer,.simple #type,.simple #language,.simple #name,.simple #starter,.simple #explain{display:none}
+#switcher{display:flex;border-radius:10px;padding:4px;background:#eef2f6;margin-left:14px}
+#switcher button{padding:7px 12px;font-size:12px;font-weight:650;border:none;background:transparent;color:#647387}
+#switcher [aria-pressed=true]{background:white;color:#08735d;box-shadow:0 1px 4px #1a3f5420}
+header{min-height:64px;height:auto;flex-wrap:wrap;padding:10px 2%}
+header #name{width:105px;margin-left:0}
+header #language{margin-left:auto}
+header #save{padding:11px 17px}
+#files{overflow:auto;flex:1}
+#files button{overflow-wrap:anywhere}
+.simple{background:#f5f7fa;color:#192e40}
+.simple header{height:72px;padding:0 30px}
+.simple #loadFile{margin-left:auto}
+.simple #studio{display:grid;grid-template-columns:254px minmax(0,1fr);height:calc(100dvh - 72px)}
+#rail{background:white;border-right:1px solid #dee6eb;display:flex;flex-direction:column;gap:6px;padding:28px 16px 20px;overflow:auto}
+#rail>small,#projectName small,#desk .pageTitle small{font-weight:650;letter-spacing:.06em;color:#748597;font-size:12px}
+#rail>small{padding:0 14px 12px}
+#rail button{padding:13px;border:0;display:flex;align-items:center;gap:11px;width:100%;background:none;font-weight:650;text-align:left}
+#rail button svg{color:#517189;flex-shrink:0}
+#rail button:hover{background:#f0f6f7}
+#rail button.selected{background:#def6ee;color:#006853}
+#rail button[data-page=items] span{margin-left:auto;background:#edf2f5;padding:2px 8px;border-radius:12px;font-size:12px}
+#rail #itemList{max-height:42vh;overflow:auto;flex:none;margin-left:10px}
+#itemList button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#itemList img,#itemList .blank{width:25px;height:25px;image-rendering:pixelated}
+#rail #itemList button{font-size:13px;padding:9px;margin:2px 0}
+#rail #newItem{border:1px dashed #90c5b6;color:#087661;font-weight:600;justify-content:center;padding:10px;font-size:13px;margin:4px auto 15px;width:92%}
+#projectName{border-top:1px solid #e3e9eb;padding:20px 12px 6px;margin-top:auto;overflow-wrap:anywhere}
+#projectName b{display:block;margin:6px 0}
+#state{color:#08745e;font-size:12px}
+#desk{overflow:auto;padding:32px clamp(20px,4vw,68px) 64px}
+#desk>*{max-width:1110px;margin-inline:auto}
+#desk h1{font-weight:750;letter-spacing:-.04em;font-size:27px;margin:4px 0;overflow-wrap:anywhere}
+#desk .pageTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+#desk .pageTitle small{color:#087661}
+#desk .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,30%);align-items:start;gap:22px}
+#desk .sheet,#desk .preview{background:white;border:1px solid #dce5eb;box-shadow:0 3px 7px #182a3c04;border-radius:16px;overflow:hidden}
+#desk .sheet{padding:clamp(18px,2.2vw,32px);min-width:0}
+#desk h2{font-size:17px;margin:0 0 20px}
+#desk hr{border:0;border-top:1px solid #e0e7ed;margin:25px 0}
+#desk .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#desk label{display:block;font-size:13px;font-weight:650;color:#395065;min-width:0;margin-bottom:18px}
+#desk input:not([hidden]),#desk select,#desk textarea{position:static;display:block;width:100%;padding:11px 12px;color:#203445;background:white;caret-color:#203445;margin-top:7px;border:1px solid #cedae4;border-radius:8px;font:14px system-ui;white-space:pre-wrap;resize:vertical}
+#desk textarea{height:114px}
+#desk input[type=range]{accent-color:#088267;padding:0}
+#desk :disabled{opacity:.63}
+#desk :invalid:not(form){border-color:#bc3348}
+#desk :focus-visible{outline:2px solid #58bba7;outline-offset:2px}
+#desk small,#desk p{display:block;font-size:12px;color:#697d91;letter-spacing:0;font-weight:450;margin:6px 0;line-height:1.65}
+#desk .art{display:flex;align-items:center;gap:20px;padding:16px;background:#f6f9fb;border-radius:12px}
+#desk .art img{width:90px;height:90px;object-fit:contain;image-rendering:pixelated;padding:10px;border-radius:10px;background:repeating-conic-gradient(#e6ecf2 0 25%,white 0 50%) 0 0/18px 18px}
+#desk button{color:#076f59;font-size:13px}
+#desk .settings .art{margin-bottom:22px}
+#desk .preview{position:sticky;top:0;padding:20px}
+#desk .preview>small{font-weight:bold;color:#354760;margin:0 0 14px}
+#desk .stage{display:grid;place-items:center;aspect-ratio:1.2;border-radius:12px;background:radial-gradient(ellipse at center,#43747466,transparent 70%),linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/22px 22px,linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/22px 22px,#162f40}
+#desk .stage img{width:52%;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0003)}
+#desk .caption{padding:18px 0;overflow-wrap:anywhere;text-align:center}
+#caption{font-size:17px}
+#summary{font-size:12px;color:#647a90;margin-top:7px}
+#desk .obtain{border-top:1px solid #e1e9ed;padding-top:18px;font-size:13px}
+#desk #give{width:100%;padding:10px;border-color:#b7ddd2;background:#eefaf6;margin-top:6px}
+#issue{font-size:13px;color:#b22a3c}
+@media(max-width:1200px){body:not(.simple) main{height:calc(100dvh - 160px)}.simple #studio{grid-template-columns:215px minmax(0,1fr)}#desk{padding:24px 20px}#desk .layout{gap:14px;grid-template-columns:minmax(0,1fr) 235px}#rail{padding:20px 10px}}
+@media(max-width:980px){.simple header{height:auto;padding:12px}.simple #studio{height:auto;grid-template-columns:195px minmax(0,1fr)}#desk .layout{display:flex;flex-direction:column}#desk .layout>*{width:100%}#desk .preview{position:static}#desk .stage{max-height:165px;width:100%}#desk .stage img{width:110px}body:not(.simple) main{height:auto}}
+@media(max-width:700px){.simple #studio{display:block}#rail{display:flex;flex-flow:row wrap;border-bottom:1px solid #ddd;padding:10px}#rail button,#rail #newItem{width:auto;padding:8px;margin:0;font-size:12px}#rail #itemList{display:flex;margin:0;order:4;overflow:auto;width:100%}#rail #itemList button{flex:none}#rail>small,#projectName small,#projectName b{display:none}#projectName{border:none;padding:0}#desk{padding:20px 12px}#desk .pair{grid-template-columns:1fr;gap:0}#switcher{margin-left:0}#switcher button{font-size:11px;padding:6px}header strong{font-size:18px}.simple #loadFile{margin-left:0}.simple header{gap:5px}header #save{padding:9px 10px}}
