@@ -51,3 +51,10 @@ const jsonOrder=(source,key,index)=>{
 }
 assert.deepEqual(jsonOrder('["a","b","c"]','0',2),['b','c','a'])
 assert.deepEqual(Object.keys(jsonOrder('{"one":1,"two":2}','two',0)),['two','one'])
+const itemSource='{"minecraft:item":{"components":{}}}'
+const componentMenu=convert({source:itemSource,cur:1}).html
+const actionsWithPreset=[...componentMenu.matchAll(/<select[^>]*actions\[(\d+)\][^>]*>([^<]*(?:<option[^>]*>[^<]*<\/option>)*)<\/select>/g)]
+const presetIndex=Number(actionsWithPreset.find(m=>m[2].includes('value="off"'))[1])
+assert.equal(JSON.parse(convert({source:itemSource,cur:1,action:presetIndex,value:'off'}).source)['minecraft:item'].components['minecraft:allow_off_hand'],true)
+const dragSource='const x = 1;\nconst y = 2;'
+assert.equal(convert({source:dragSource,cur:0,action:'drop',value:{pos:dragSource.length,start:0,end:12,depth:0}}).source,'const y = 2;\nconst x = 1;')

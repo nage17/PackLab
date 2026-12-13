@@ -129,7 +129,7 @@ const workspace=(()=>{
  'minecraft:display_name':'表示する名前','minecraft:icon':'アイテムの画像','minecraft:max_stack_size':'一度に持てる数','minecraft:damage':'攻撃力を追加','minecraft:durability':'壊れるまでの強さ','max_durability':'耐久値','minecraft:hand_equipped':'道具のように手に持つ','minecraft:food':'食べたとき','nutrition':'満腹度を回復','saturation_modifier':'満腹が続く度合い','can_always_eat':'満腹でも食べられる','minecraft:use_modifiers':'使い方','use_duration':'使う時間（秒）','movement_modifier':'使用中の移動速度','minecraft:use_animation':'使うときの動作','minecraft:digger':'ブロックを掘る','destroy_speeds':'壊す速さの設定','speed':'速さ','block':'対象のブロック','use_efficiency':'効率強化を使う','minecraft:glint':'キラキラ光らせる',
  'header':'アドオンの基本設定','name':'名前','description':'説明文','uuid':'パックを見分ける番号','version':'バージョン','min_engine_version':'遊べる最小バージョン','modules':'使う機能','dependencies':'一緒に使うパックや機能','type':'種類','entry':'最初に動かすファイル','language':'使用する言語','module_name':'機能の名前','metadata':'作者と配布情報','authors':'作者','license':'利用条件','resource_pack_name':'画像パックの名前','texture_name':'画像のまとめ方','texture_data':'画像の一覧','textures':'画像の場所','texture_width':'画像の幅','texture_height':'画像の高さ','default':'通常の見た目','minecraft:geometry':'立体モデル','bones':'体のパーツ','cubes':'形を作る箱','pivot':'回転の中心','origin':'開始位置','rotation':'回転角度','size':'大きさ','uv':'画像の切り取り位置','parent':'つながるパーツ','animations':'アニメーション','geometry':'モデル','materials':'材質','value':'設定する値','items':'アイテム一覧','result':'できあがるもの','count':'個数','item':'アイテム','tags':'目印','pattern':'材料の並べ方','ingredients':'材料','key':'材料の記号','minecraft:recipe_shaped':'作業台のレシピ','minecraft:recipe_shapeless':'順番自由のレシピ'
  }
- const meanings={
+ const meanings={...bedrockFields.meaning,
   format_version:'このデータを読むための形式です。通常はそのままで大丈夫です。',
   identifier:'例：lab:crystal。ほかのアイテムと重ならない名前にします。',
   'minecraft:max_stack_size':'1 マスにまとめられる個数です。1〜64 で指定します。',
@@ -165,7 +165,7 @@ const workspace=(()=>{
   if(key==='value'&&pk==='minecraft:display_name')return 'ゲームに表示する名前'
   if(key==='value'&&pk==='minecraft:damage')return '追加ダメージ'
   if(pk==='texture_data')return '画像：'+key
-  return Object.hasOwn(names,key)?names[key]:key.replace(/^minecraft:/,'').replaceAll('_',' ')
+  return bedrockFields.title(key,parent)??(Object.hasOwn(names,key)?names[key]:key.replace(/^minecraft:/,'').replaceAll('_',' '))
  }
  let moving=null,hover=null
  function clearDrag(){
@@ -222,7 +222,7 @@ const workspace=(()=>{
    let group=box.querySelector(':scope > .group'),row=box.firstElementChild
    let label=document.createElement('span');label.className='jsonLabel'
    label.textContent=titleFor(box,parent)
-   label.title=Object.hasOwn(meanings,key)?meanings[key]:key
+   label.title=Object.hasOwn(meanings,key)?meanings[key]:label.textContent
    if(!parent)box.classList.add('jsonRoot')
    const field=row.querySelector('input,textarea')
    if(field)field.classList.add('jsonKey')
@@ -265,16 +265,13 @@ const workspace=(()=>{
    if(field&&/^新しい項目$|^項目\d+$/.test(key))box.classList.add('showOptions')
    const value=box.querySelector(':scope > .row:nth-child(2)')
    if(value)for(const node of [...value.childNodes])if(node.nodeType===3)node.remove()
-   const choices={
-    category:{items:'アイテム',equipment:'装備',construction:'建築',nature:'自然',none:'表示しない'},
-    'minecraft:use_animation':{eat:'食べる',drink:'飲む',none:'動作なし'},
-    'minecraft:icon':Object.fromEntries(Object.keys(project.read(3)?.texture_data||{}).map(k=>[k,'画像：'+k]))
-   }
+   const choices=bedrockFields.choices(key,parent,box)
    const input=value?.querySelector('input')
-   if(input&&Object.hasOwn(choices,key)&&Object.hasOwn(choices[key],input.value)){
+   if(input&&choices&&Object.keys(choices).length){
     const menu=document.createElement('select')
     menu.ariaLabel=label.textContent
-    for(const [v,title] of Object.entries(choices[key]))menu.add(new Option(title,v))
+    if(!Object.hasOwn(choices,input.value))menu.add(new Option(input.value?'現在：'+input.value:'選択してください',input.value))
+    for(const [v,title] of Object.entries(choices))menu.add(new Option(title,v))
     menu.value=input.value;menu.className='friendlyChoice'
     menu.onchange=()=>{input.value=menu.value;input.dispatchEvent(new Event('change',{bubbles:true}))}
     input.classList.add('rawChoice');value.append(menu)

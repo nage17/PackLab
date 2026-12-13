@@ -1,6 +1,6 @@
 (()=>{
 const palette=$('palette')
-palette.innerHTML='<small>ドラッグで配置 ・ ⠿ で移動 ・ クリックで追加</small>'
+palette.innerHTML='<small>ブロックをドラッグして移動 ・ クリックで追加</small>'
 let payload=null,target=null
 function finish(){
   document.body.classList.remove('moving')

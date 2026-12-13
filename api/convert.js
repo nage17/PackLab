@@ -220,7 +220,12 @@ function json(root){
   }
   let body=''
   if(kind==='arr'||kind==='obj'){
-    let add=choose(kinds,x=>{
+    const presets={off:['反対の手に持てる','minecraft:allow_off_hand',true],rarity:['レア度','minecraft:rarity','common'],shine:['キラキラ光らせる','minecraft:glint',true],equip:['道具のように持つ','minecraft:hand_equipped',true],wear:['装備する場所','minecraft:wearable',{slot:'slot.armor.head'}],enchant:['エンチャント','minecraft:enchantable',{slot:'sword',value:5}],action:['使うときの動作','minecraft:use_animation','eat'],stack:['一度に持てる数','minecraft:max_stack_size',64],color:['名前の文字色','minecraft:hover_text_color','gold']}
+    const choices={...kinds}
+    if(k==='components'&&root?.['minecraft:item']===o&&kind==='obj')for(const [id,[label,key]] of Object.entries(presets))if(!Object.hasOwn(v,key))choices[id]=label
+    let add=choose(choices,x=>{
+      if(!Object.hasOwn(choices,x))return
+      if(Object.hasOwn(presets,x)){const [,key,val]=presets[x];v[key]=val;save();return}
       if(kind==='arr')v.push(initial(x))
       else{let name='新しい項目',i=1;while(Object.hasOwn(v,name))name='項目'+i++;v[name]=initial(x)}
       save()
@@ -247,8 +252,13 @@ if(!text||(!player&&text.includes('event.player.')&&!text.includes('.subscribe('
 let base=source
 if(index==null&&snippet==null){
 if(start<=pos&&pos<=end)return {source}
+const bol=source.lastIndexOf('\n',start-1)+1
+if(!source.slice(bol,start).trim()&&/^\s*\n/.test(source.slice(end))){
+ start=bol
+ end+=source.slice(end).match(/^[ \t]*\r?\n/)?.[0].length||0
+}
 base=source.slice(0,start)+source.slice(end)
-if(end<pos)pos-=end-start
+if(end<=pos)pos-=end-start
 }
 let pad='  '.repeat(depth),before=base.slice(0,pos),after=base.slice(pos)
 if(index!=null||snippet!=null)text=text.replaceAll('\n','\n'+pad)

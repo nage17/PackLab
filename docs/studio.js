@@ -149,6 +149,10 @@ function form(i){
   <label>種類<select id=kind>${select(modes,kind)}</select></label>
   <label>最大スタック数<select id=stack>${select(Object.fromEntries([...new Set([1,16,64,stack])].map(x=>[x,x+' 個'])),stack)}</select></label>
   </div>
+  <div class=pair>
+  <label>オフハンド（反対の手）に持てる<select id=offHand>${select({false:'いいえ',true:'はい'},c['minecraft:allow_off_hand']?.value??c['minecraft:allow_off_hand']??false)}</select></label>
+  <label>レア度<select id=rarity>${select({common:'普通',uncommon:'少し珍しい',rare:'レア',epic:'とても珍しい'},c['minecraft:rarity']?.value??c['minecraft:rarity']??'common')}</select></label>
+  </div>
   <div id=gear>
   <div class=pair><label>攻撃力（追加ダメージ）<input id=damage type=number min=0 max=127 required value="${txt(damage)}"><input type=range aria-label="攻撃力" id=strength min=0 max=127 value="${txt(damage)}"></label>
   <label>耐久値<input id=durability type=number required min=0 max=32767 value="${txt(dur)}"><small>0 で壊れない設定になります。</small></label></div>
@@ -198,6 +202,8 @@ function form(i){
   try{
    const m=change(),obj=P.read(i,m),item=obj['minecraft:item'],c=item.components??={},old=item.description.identifier
    const kind=$('kind').value,changed=edited.has('kind')
+   if(edited.has('offHand'))c['minecraft:allow_off_hand']=$('offHand').value==='true'
+   if(edited.has('rarity'))c['minecraft:rarity']=$('rarity').value
    if(edited.has('itemName'))c['minecraft:display_name']={value:n}
    if(edited.has('itemId')&&old!==full){
     item.description.identifier=full
@@ -239,6 +245,6 @@ function form(i){
  $('details').addEventListener('focusout',()=>last=null)
  preview()
 }
-return {draw,mode,picture,open,ready}
+return {newTexture,draw,mode,picture,open,ready}
 })()
 

@@ -228,7 +228,7 @@ const project=(()=>{
    studio.open(entries().includes(cur)?cur:entries()[0]??'base');show()
   }catch(e){alert('読み込めませんでした。'+e.message)}
  }
- return {setup,read,entries,icon,key,picture,active,use,validate,pack,addDoc,script,wire,ensureScript,effects,restoreEffects,load,image,blank}
+ return {checkPath,encode,setup,read,entries,icon,key,picture,active,use,validate,pack,addDoc,script,wire,ensureScript,effects,restoreEffects,load,image,blank}
 })()
 project.setup()
 

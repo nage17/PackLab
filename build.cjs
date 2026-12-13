@@ -1,6 +1,6 @@
 const fs = require('node:fs')
 fs.mkdirSync('docs',{recursive:true})
-for (const name of ['acorn.js','acorn.txt','public/workspace.css','public/workspace.js','public/studio.css','public/studio.js','public/project.js','public/ids.js','public/assist.js','public/assist.css','public/catalog.js','public/tools.js','public/zip.js','public/fflate.txt']) {
+for (const name of ['acorn.js','acorn.txt','public/extras.js','public/extras.css','public/workspace.css','public/workspace.js','public/studio.css','public/studio.js','public/project.js','public/ids.js','public/assist.js','public/assist.css','public/catalog.js','public/tools.js','public/zip.js','public/fflate.txt']) {
   fs.copyFileSync(name,'docs/'+name.split('/').pop())
 }
 const core = fs.readFileSync('api/convert.js','utf8').split('module.exports=')[0]
